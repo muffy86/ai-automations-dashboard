@@ -9,9 +9,10 @@ type Params = { path: string[] }
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Params },
+  { params }: { params: Promise<Params> },
 ) {
-  const path = params.path.join('/')
+  const { path: segments } = await params
+  const path = segments.join('/')
   const url = `${NUCLEUS}/${path}${req.nextUrl.search}`
   try {
     const res = await fetch(url, { cache: 'no-store' })
@@ -24,9 +25,10 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Params },
+  { params }: { params: Promise<Params> },
 ) {
-  const path = params.path.join('/')
+  const { path: segments } = await params
+  const path = segments.join('/')
   const url = `${NUCLEUS}/${path}`
   try {
     const body = await req.text()
